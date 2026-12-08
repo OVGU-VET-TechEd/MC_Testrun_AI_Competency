@@ -11,9 +11,9 @@ Self-learning micro-credential · 1 ECTS (30 h) · English · LiaScript → SCOR
 First: https://liascript.github.io/course/? then add raw link from github https://github.com/OVGU-VET-TechEd/MC_Testrun_AI_Competency/tree/main/Courses
 
 Linklist: 
-https://liascript.github.io/course/?https://liascript.github.io/course/?https://raw.githubusercontent.com/OVGU-VET-TechEd/MC_Testrun_AI_Competency/refs/heads/main/Courses/00_Course_Design.md?token=GHSAT0AAAAAAEKCXTXUNQHLVJJVFWKO4IHI2WDMJXQ
+https://liascript.github.io/course/?https://raw.githubusercontent.com/OVGU-VET-TechEd/MC_Testrun_AI_Competency/main/Courses/00_Course_Design.md
 
-etc.
+All modules: https://ovgu-vet-teched.github.io/MC_Testrun_AI_Competency/
 
 
 ## 1. EU micro-credential descriptor
