@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MC01 · Under the Hood: How AI Produces Its Outputs</title>
+<meta name="description" content="Self-learning micro-credential (1 ECTS, 30 h): how AI systems produce their outputs, and how to describe that precisely. Seven LiaScript modules and a reading list.">
+<style>
+:root{
+  --bg:#ffffff; --bg2:#f5f7fa; --panel:#ffffff; --line:#dbe3ec;
+  --ink:#16202e; --dim:#4f6075; --acc:#1b5fa8; --acc-ink:#ffffff; --acc-soft:#e8f0fa;
+  --cap:#a8501b; --cap-soft:#fbefe6;
+  --radius:10px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#10151d; --bg2:#161d27; --panel:#1a222d; --line:#2b3746;
+    --ink:#e6edf5; --dim:#a4b3c4; --acc:#6aa6e8; --acc-ink:#0b1220; --acc-soft:#1c2a3b;
+    --cap:#e0915c; --cap-soft:#2c2119;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.6;font-size:16px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+a{color:var(--acc)}
+a:focus-visible,.btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:4px}
+
+/* header */
+header{background:var(--bg2);border-bottom:1px solid var(--line);padding:48px 0 40px}
+.eyebrow{margin:0 0 10px;font-size:.85rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+h1{margin:0 0 12px;font-size:clamp(1.7rem,3.6vw,2.5rem);line-height:1.2;max-width:22ch}
+.lede{margin:0 0 22px;font-size:1.1rem;color:var(--dim);max-width:62ch}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 26px;padding:0;list-style:none}
+.facts li{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px;font-size:.88rem}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-block;text-decoration:none;font-weight:600;font-size:.95rem;padding:10px 18px;border-radius:8px;border:1px solid var(--acc)}
+.btn.primary{background:var(--acc);color:var(--acc-ink)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--acc)}
+.btn.ghost:hover{background:var(--acc-soft)}
+
+nav.toc{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+nav.toc ul{display:flex;gap:22px;margin:0;padding:12px 0;list-style:none;overflow-x:auto}
+nav.toc a{text-decoration:none;color:var(--dim);font-weight:600;font-size:.92rem;white-space:nowrap}
+nav.toc a:hover{color:var(--acc)}
+
+main section{padding:48px 0 8px}
+h2{font-size:1.5rem;margin:0 0 6px}
+.sec-intro{margin:0 0 24px;color:var(--dim);max-width:70ch}
+
+/* about */
+.about{display:grid;grid-template-columns:1.3fr 1fr;gap:28px}
+.concept{margin:0;border-left:4px solid var(--acc);background:var(--acc-soft);padding:16px 20px;border-radius:0 var(--radius) var(--radius) 0;font-size:1.05rem}
+.concept p{margin:0}
+.concept footer{margin-top:8px;font-size:.85rem;color:var(--dim)}
+dl.meta{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:.95rem}
+dl.meta dt{font-weight:600;color:var(--dim)}
+dl.meta dd{margin:0}
+
+/* modules */
+.modules{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px;margin:0;padding:0;list-style:none}
+.card{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 16px}
+.card-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:4px}
+.mod-no{font-size:.8rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--acc)}
+.hours{font-size:.82rem;font-weight:600;color:var(--dim);white-space:nowrap}
+.card h3{margin:0 0 4px;font-size:1.12rem;line-height:1.3}
+.card .sub{margin:0 0 10px;color:var(--dim);font-size:.92rem}
+.card .lo{margin:0 0 14px;font-size:.9rem}
+.card .lo b{font-weight:600}
+.card .links{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.card .links .btn{padding:7px 14px;font-size:.88rem}
+.card .links a.src{font-size:.85rem}
+.card.capstone{border-color:var(--cap);background:linear-gradient(var(--cap-soft),var(--panel) 60%)}
+.card.capstone .mod-no{color:var(--cap)}
+.tag{display:inline-block;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--cap);border:1px solid var(--cap);border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:2px}
+
+.extra{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:16px;margin-top:16px}
+.extra .card{background:var(--bg2)}
+
+/* readings */
+.readings{margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.readings li{display:grid;grid-template-columns:1fr auto;gap:6px 20px;align-items:center;padding:16px 4px;border-bottom:1px solid var(--line)}
+.readings .title{font-weight:600}
+.readings .info{grid-column:1;font-size:.88rem;color:var(--dim)}
+.readings .dl{grid-column:2;grid-row:1 / span 2;font-size:.9rem;font-weight:600;white-space:nowrap}
+.note{font-size:.85rem;color:var(--dim);margin:14px 0 0}
+
+footer.site{margin-top:56px;border-top:1px solid var(--line);background:var(--bg2);padding:28px 0;font-size:.88rem;color:var(--dim)}
+footer.site p{margin:4px 0}
+
+@media (max-width:760px){
+  .about{grid-template-columns:1fr}
+  header{padding:36px 0 30px}
+  .readings li{grid-template-columns:1fr}
+  .readings .dl{grid-column:1;grid-row:auto}
+}
+@media print{
+  nav.toc,.actions{display:none}
+  header,footer.site{background:none}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <p class="eyebrow">Micro-credential MC01 · OVGU Magdeburg</p>
+    <h1>Under the Hood: How AI Produces Its Outputs, and How to Say So Precisely</h1>
+    <p class="lede">A self-paced course on how AI systems turn input into output: rules, training data, next-token prediction and hallucination. You also learn to describe all of this accurately, without talking about the system as if it were a person.</p>
+    <ul class="facts" aria-label="Course facts">
+      <li>1 ECTS · 30 hours</li>
+      <li>7 modules</li>
+      <li>Self-paced, online</li>
+      <li>EQF level 6</li>
+      <li>English</li>
+      <li>No prerequisites</li>
+    </ul>
+    <div class="actions">
+      <a class="btn primary" href="https://liascript.github.io/course/?https://raw.githubusercontent.com/OVGU-VET-TechEd/MC_Testrun_AI_Competency/main/Courses/M0_Welcome.md">Start with Module 0</a>
+      <a class="btn ghost" href="https://liascript.github.io/course/?https://raw.githubusercontent.com/OVGU-VET-TechEd/MC_Testrun_AI_Competency/main/Courses/MC01_Complete_Course.md">Open the complete course</a>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap">
+    <ul>
+      <li><a href="#about">About</a></li>
+      <li><a href="#modules">Modules</a></li>
+      <li><a href="#reading">Reading list</a></li>
+      <li><a href="https://github.com/OVGU-VET-TechEd/MC_Testrun_AI_Competency">GitHub repository</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="about" aria-labelledby="about-h">
+    <h2 id="about-h">About the course</h2>
+    <p class="sec-intro">Each module covers one part of a single idea, and every module opens with an AI headline from the student newsroom, "The AI Desk", that needs correcting.</p>
+    <div class="about">
+      <div>
+        <blockquote class="concept">
+          <p>"An AI system turns input into output by applying patterns, either written down by people or fitted to data. Generative systems sample the next piece of output from a probability distribution."</p>
+          <footer>The idea the whole course is built around</footer>
+        </blockquote>
+        <p>You will try out interactive tools using <em>predict, observe, explain</em>: you predict what will happen, check, and then explain the result. You will also write rules and count word pairs by hand before seeing a machine do it, and keep a learning journal along the way. The course ends with a capstone: you explain how a chatbot produces an answer, and why it can be confidently wrong, to someone who has never studied AI.</p>
+      </div>
+      <dl class="meta">
+        <dt>Workload</dt><dd>1 ECTS = 30 hours, about ⅓ reading, ⅓ hands-on and ⅓ writing and reflecting</dd>
+        <dt>Format</dt><dd>LiaScript modules, runnable in the browser</dd>
+        <dt>Assessment</dt><dd>Quizzes and a learning journal (not graded) and a final portfolio, graded pass/fail: explainer, language audit and reflection</dd>
+        <dt>Level</dt><dd>EQF 6 / Bachelor, open to all disciplines</dd>
+        <dt>Framework</dt><dd>HETAICF v0.13, competency E2 <em>(describe how AI systems perform tasks in accurate, non-anthropomorphic language)</em></dd>
+        <dt>Standard</dt><dd>European approach to micro-credentials (Council Recommendation 2022)</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section id="modules" aria-labelledby="modules-h">
+    <h2 id="modules-h">Modules</h2>
+    <p class="sec-intro">Each module opens in LiaScript, an open-source viewer for interactive Markdown courses, and runs in your browser. Nothing to install, no account needed. Your progress is saved in your browser.</p>
+
+    <ul class="modules">
+      <li class="card">
+        <div class="card-top"><span class="mod-no">Module 0</span><span class="hours">1.5 h</span></div>
+        <h3>Welcome to the AI Desk</h3>
+        <p class="sub">Getting started, a poll of what you believe about AI now, and a self-assessment</p>
+        <p class="lo">Join the student newsroom, write down what you believe about AI today, and rate yourself against the HETAICF descriptors.</p>
+        <div class="links">
+          <a class="btn primary" href="https://liascript.github.io/course/?https://raw.githubusercontent.com/OVGU-VET-TechEd/MC_Testrun_AI_Competency/main/Courses/M0_Welcome.md">Open module</a>
+          <a class="src" href="https://github.com/OVGU-VET-TechEd/MC_Testrun_AI_Competency/blob/main/Courses/M0_Welcome.md">Markdown source</a>
+        </div>
+      </li>
+
+      <li class="card">
+        <div class="card-top"><span class="mod-no">Module 1</span><span class="hours">3.5 h</span></div>
+        <h3>Words Matter</h3>
+        <p class="sub">Anthropomorphism and precise language</p>
+        <p class="lo"><b>LO1</b> Tell apart statements that describe AI as if it were a person from technically accurate ones, and rewrite the first kind into the second.</p>
+        <div class="links">
+          <a class="btn primary" href="https://liascript.github.io/course/?https://raw.githubusercontent.com/OVGU-VET-TechEd/MC_Testrun_AI_Competency/main/Courses/M1_Words_Matter.md">Open module</a>
+          <a class="src" href="https://github.com/OVGU-VET-TechEd/MC_Testrun_AI_Competency/blob/main/Courses/M1_Words_Matter.md">Markdown source</a>
+        </div>
+      </li>
+
+      <li class="card">
+        <div class="card-top"><span class="mod-no">Module 2</span><span class="hours">5 h</span></div>
+        <h3>Rules vs. Learning</h3>
+        <p class="sub">Three families of AI systems</p>
+        <p class="lo"><b>LO2 · LO3</b> Explain how rule-based, learning and generative systems each produce their output, and predict how changing the training data changes a model's behaviour.</p>
+        <div class="links">
+          <a class="btn primary" href="https://liascript.github.io/course/?https://raw.githubusercontent.com/OVGU-VET-TechEd/MC_Testrun_AI_Competency/main/Courses/M2_Rules_vs_Learning.md">Open module</a>
+          <a class="src" href="https://github.com/OVGU-VET-TechEd/MC_Testrun_AI_Competency/blob/main/Courses/M2_Rules_vs_Learning.md">Markdown source</a>
+        </div>
+      </li>
+
+      <li class="card">
+        <div class="card-top"><span class="mod-no">Module 3</span><span class="hours">4.5 h</span></div>
+        <h3>What "Learning" Really Means</h3>
+        <p class="sub">Data, parameters, loss</p>
+        <p class="lo"><b>LO3</b> Describe how a model is fitted to its training data, from data to parameters to loss, and predict how changes in the data change its behaviour.</p>
+        <div class="links">
+          <a class="btn primary" href="https://liascript.github.io/course/?https://raw.githubusercontent.com/OVGU-VET-TechEd/MC_Testrun_AI_Competency/main/Courses/M3_What_Learning_Means.md">Open module</a>
+          <a class="src" href="https://github.com/OVGU-VET-TechEd/MC_Testrun_AI_Competency/blob/main/Courses/M3_What_Learning_Means.md">Markdown source</a>
+        </div>
+      </li>
+
+      <li class="card">
+        <div class="card-top"><span class="mod-no">Module 4</span><span class="hours">6 h</span></div>
+        <h3>The Next-Token Machine</h3>
+        <p class="sub">How language models generate text</p>
+        <p class="lo"><b>LO4</b> Explain how a large language model writes text by predicting the next token again and again and sampling from the options, and what temperature changes.</p>
+        <div class="links">
+          <a class="btn primary" href="https://liascript.github.io/course/?https://raw.githubusercontent.com/OVGU-VET-TechEd/MC_Testrun_AI_Competency/main/Courses/M4_Next_Token_Machine.md">Open module</a>
+          <a class="src" href="https://github.com/OVGU-VET-TechEd/MC_Testrun_AI_Competency/blob/main/Courses/M4_Next_Token_Machine.md">Markdown source</a>
+        </div>
+      </li>
+
+      <li class="card">
+        <div class="card-top"><span class="mod-no">Module 5</span><span class="hours">4 h</span></div>
+        <h3>Plausible ≠ True</h3>
+        <p class="sub">Hallucination as a structural property</p>
+        <p class="lo"><b>LO5</b> Explain why hallucination follows from how these systems generate text, rather than being an occasional bug, and what that means for your own academic work.</p>
+        <div class="links">
+          <a class="btn primary" href="https://liascript.github.io/course/?https://raw.githubusercontent.com/OVGU-VET-TechEd/MC_Testrun_AI_Competency/main/Courses/M5_Plausible_Not_True.md">Open module</a>
+          <a class="src" href="https://github.com/OVGU-VET-TechEd/MC_Testrun_AI_Competency/blob/main/Courses/M5_Plausible_Not_True.md">Markdown source</a>
+        </div>
+      </li>
+
+      <li class="card capstone">
+        <div class="card-top"><span class="mod-no">Module 6 <span class="tag">Assessed</span></span><span class="hours">5.5 h</span></div>
+        <h3>Capstone: Explain It</h3>
+        <p class="sub">Explain it to someone who has never studied AI</p>
+        <p class="lo"><b>LO6</b> Explain accurately to a non-specialist how a model behaves: its training data, how it produces output (inference) and why it hallucinates. The portfolio is graded pass/fail.</p>
+        <div class="links">
+          <a class="btn primary" href="https://liascript.github.io/course/?https://raw.githubusercontent.com/OVGU-VET-TechEd/MC_Testrun_AI_Competency/main/Courses/M6_Capstone.md">Open module</a>
+          <a class="src" href="https://github.com/OVGU-VET-TechEd/MC_Testrun_AI_Competency/blob/main/Courses/M6_Capstone.md">Markdown source</a>
+        </div>
+      </li>
+    </ul>
+
+    <div class="extra">
+      <div class="card">
+        <div class="card-top"><span class="mod-no">All modules</span><span class="hours">30 h</span></div>
+        <h3>Complete course</h3>
+        <p class="lo">Modules 0–6 in one LiaScript document, for working through the whole course in one place.</p>
+        <div class="links">
+          <a class="btn ghost" href="https://liascript.github.io/course/?https://raw.githubusercontent.com/OVGU-VET-TechEd/MC_Testrun_AI_Competency/main/Courses/MC01_Complete_Course.md">Open complete course</a>
+          <a class="src" href="https://github.com/OVGU-VET-TechEd/MC_Testrun_AI_Competency/blob/main/Courses/MC01_Complete_Course.md">Markdown source</a>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-top"><span class="mod-no">For educators</span></div>
+        <h3>Course design document</h3>
+        <p class="lo">EU micro-credential descriptor, HETAICF alignment, learning outcomes, workload, didactic design and assessment rubric.</p>
+        <div class="links">
+          <a class="btn ghost" href="https://github.com/OVGU-VET-TechEd/MC_Testrun_AI_Competency/blob/main/Courses/00_Course_Design.md">Read design document</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="reading" aria-labelledby="reading-h">
+    <h2 id="reading-h">Reading list</h2>
+    <p class="sec-intro">Background reading on micro-credentials and on AI in open educational resources.</p>
+    <ul class="readings">
+      <li>
+        <span class="title">A European approach to micro-credentials</span>
+        <span class="info">European Commission brochure · 3 pages</span>
+        <a class="dl" href="Reading/EU%20approach%20to%20Micro-credentials.pdf">PDF, 1.9 MB</a>
+      </li>
+      <li>
+        <span class="title">UNESCO document on micro-credentials</span>
+        <span class="info">UNESCO · 37 pages</span>
+        <a class="dl" href="Reading/UNESCO%20Microcredentials%20doc.pdf">PDF, 1.3 MB</a>
+      </li>
+      <li>
+        <span class="title">How Challenges Become Opportunities: Micro-credentials and Artificial Intelligence</span>
+        <span class="info">Article, 2025 · 10 pages</span>
+        <a class="dl" href="Reading/How%20Challenges%20Become%20Opportunities_%20Micro-credentials%20and%20Artificial%20Intelligence_2025.pdf">PDF, 279 KB</a>
+      </li>
+      <li>
+        <span class="title">A micro-credential approach for life-long learning in the urban renewable energy sector</span>
+        <span class="info">Journal article, Elsevier · 15 pages</span>
+        <a class="dl" href="Reading/A%20micro-credential%20approach%20for%20life-long%20learning.pdf">PDF, 3.6 MB</a>
+      </li>
+      <li>
+        <span class="title">Implementation Framework and Strategies for AI-Augmented Open Educational Resources (OER): A Comprehensive Approach Applied to Secondary and Higher Education</span>
+        <span class="info">Conference paper, IEEE · 6 pages</span>
+        <a class="dl" href="Reading/Implementation_Framework_and_Strategies_for_AI-Augmented_Open_Educational_Resources_OER_A_Comprehensive_Approach_Applied_to_Secondary_and_Higher_Education.pdf">PDF, 577 KB</a>
+      </li>
+    </ul>
+    <p class="note">Provided for study purposes. Copyright in each publication stays with its authors and publishers.</p>
+  </section>
+
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p>MC01 · Under the Hood · version 0.1 · Hannes Tegelbeckers, Otto-von-Guericke-Universität Magdeburg (OVGU-VET-TechEd)</p>
+    <p>Course materials: <a href="https://github.com/OVGU-VET-TechEd/MC_Testrun_AI_Competency">GitHub repository</a> · MIT License · Rendered with <a href="https://liascript.github.io/">LiaScript</a></p>
+  </div>
+</footer>
+
+</body>
+</html>
